@@ -1,0 +1,3 @@
+URL: https://qa-scooter.praktikum-services.ru/api/v1/orders?limit=30&page=0
+Статус: 504
+Ответ: Service unavailable
