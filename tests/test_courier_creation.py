@@ -15,6 +15,11 @@ class TestCourierCreation:
         response = CourierMethods.create_courier(login, password, first_name)
         assert response.status_code == 201
         assert response.json().get("ok") is True
+                # Получаем ID созданного курьера
+        courier_id = CourierMethods.login_courier(login, password).json()["id"]
+
+        # Удаляем курьера
+        CourierMethods.delete_courier(courier_id)
 
     @allure.title("Ошибка при создании курьера с уже существующим логином")
     @allure.description("Проверка отправки запроса на создание курьера с логином, который уже зарегистрирован в системе. "

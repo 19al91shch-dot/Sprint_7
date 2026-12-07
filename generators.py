@@ -1,6 +1,7 @@
 import requests
 import random
 import string
+import allure
 
 
 # метод генерирует строку, состоящую только из букв нижнего регистра, в качестве параметра передаём длину строки
@@ -11,6 +12,7 @@ def generate_random_string(length):
 
 # метод регистрации нового курьера возвращает список из логина и пароля
 # если регистрация не удалась, возвращает пустой список
+@allure.step("Регистрация нового курьера")
 def register_new_courier_and_return_login_password():  
 # создаём список, чтобы метод мог его вернуть 
     login_pass = []

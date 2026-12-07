@@ -5,6 +5,7 @@ from api_methods.order_methods import OrderMethods
 from generators import generate_order_payload
 
 
+
 @pytest.fixture
 def courier_for_test():
     data = register_new_courier_and_return_login_password()
@@ -13,15 +14,21 @@ def courier_for_test():
         pytest.fail("Генератор не смог создать курьера (вернул пустой список)")
 
     login, password, first_name = data
-    response = CourierMethods.create_courier(login, password, first_name)
-    cid = response.json().get("id")
-    courier_info = {"login" : login, 
-                    "password" : password,
-                    "firstName" : first_name,
-                    "id" : cid}
+
+    response_login = CourierMethods.login_courier(login, password)
+    cid = response_login.json().get("id")
+
+    courier_info = {
+        "login": login,
+        "password": password,
+        "firstName": first_name,
+        "id": cid
+    }
+
     yield courier_info
 
-    delete_response = CourierMethods.delete_courier(courier_info["id"])
+    CourierMethods.delete_courier(courier_info["id"])
+
 
 @pytest.fixture
 def created_courier():
@@ -43,8 +50,11 @@ def created_courier():
     delete_response = CourierMethods.delete_courier(courier_info["id"])
 
 @pytest.fixture
-def created_order(color_value=None):
+def created_order(request):
+    color_value = getattr(request, "param", None)
+
     payload = generate_order_payload()
+
     if color_value is not None:
         payload["color"] = color_value
 
@@ -53,7 +63,9 @@ def created_order(color_value=None):
 
     yield {"response": response, "track": track}
 
-    OrderMethods.cancel_order(track)
+    if track is not None:
+        OrderMethods.cancel_order(track)
+    
 
 @pytest.fixture
 def created_order_id():

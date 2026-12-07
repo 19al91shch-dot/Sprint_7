@@ -19,12 +19,7 @@ class TestListOfOrders:
                         "Ожидается код ответа 200, а количество элементов в списке 'orders' не должно превышать переданный limit, но через раз со стороны сервиса приходит код 504 Gateway Timeout")
     def test_get_order_list_with_pagination(self, limit, page):
         params = {"limit" : limit, "page" : page}
-        response = OrderMethods.get_order_list(params=params)
-
-        print("URL:", response.request.url)
-        print("Статус:", response.status_code)
-        print("Ответ:", response.text)
-
+        response = OrderMethods.get_order_list(params=params)     
         assert response.status_code == 200
         assert "orders" in response.json()
         assert len(response.json()["orders"]) <= limit
