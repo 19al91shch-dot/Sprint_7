@@ -5,21 +5,18 @@ from data import DataCourier
 
 
 class TestCourierCreation:
+
     @allure.title("Успешное создание курьера")
-    @allure.description("Проверка успешного создания курьера при передаче всех валидных полей (login, password, firstName). "
-                        "Ожидается код ответа 201 и {'ok': true} в теле ответа.")
-    def test_create_courier_success(self):
-        login = generate_random_string(10)
-        password = generate_random_string(10)
-        first_name = generate_random_string(10)
-        response = CourierMethods.create_courier(login, password, first_name)
+    @allure.description(
+        "Проверка успешного создания курьера при передаче всех валидных полей "
+        "(login, password, firstName). Ожидается код ответа 201 "
+        "и {'ok': true} в теле ответа."
+    )
+    def test_create_courier_success(self, courier_for_test):
+        response = courier_for_test["response"]
+
         assert response.status_code == 201
         assert response.json().get("ok") is True
-                # Получаем ID созданного курьера
-        courier_id = CourierMethods.login_courier(login, password).json()["id"]
-
-        # Удаляем курьера
-        CourierMethods.delete_courier(courier_id)
 
     @allure.title("Ошибка при создании курьера с уже существующим логином")
     @allure.description("Проверка отправки запроса на создание курьера с логином, который уже зарегистрирован в системе. "

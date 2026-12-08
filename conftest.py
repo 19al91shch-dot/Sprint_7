@@ -11,23 +11,27 @@ def courier_for_test():
     data = register_new_courier_and_return_login_password()
 
     if not data:
-        pytest.fail("Генератор не смог создать курьера (вернул пустой список)")
+        pytest.fail("Не удалось создать курьера")
 
-    login, password, first_name = data
+    login, password, first_name, response = data
 
     response_login = CourierMethods.login_courier(login, password)
     cid = response_login.json().get("id")
+
+    if cid is None:
+        pytest.fail("Не удалось получить ID созданного курьера")
 
     courier_info = {
         "login": login,
         "password": password,
         "firstName": first_name,
-        "id": cid
+        "id": cid,
+        "response": response
     }
 
     yield courier_info
 
-    CourierMethods.delete_courier(courier_info["id"])
+    CourierMethods.delete_courier(cid)
 
 
 @pytest.fixture
@@ -38,17 +42,24 @@ def created_courier():
         pytest.fail("Генератор не смог создать курьера (вернул пустой список)")
 
     login, password, first_name = data
-    response_create = CourierMethods.create_courier(login, password, first_name)
+
     response_login = CourierMethods.login_courier(login, password)
     cid = response_login.json().get("id")
-    courier_info = {"login" : login, 
-                    "password" : password,
-                    "firstName" : first_name,
-                    "id" : cid}
+
+    if cid is None:
+        pytest.fail("Не удалось получить ID созданного курьера")
+
+    courier_info = {
+        "login": login,
+        "password": password,
+        "firstName": first_name,
+        "id": cid
+    }
+
     yield courier_info
 
-    delete_response = CourierMethods.delete_courier(courier_info["id"])
-
+    CourierMethods.delete_courier(cid)
+    
 @pytest.fixture
 def created_order(request):
     color_value = getattr(request, "param", None)
