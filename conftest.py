@@ -41,7 +41,7 @@ def created_courier():
     if not data:
         pytest.fail("Генератор не смог создать курьера (вернул пустой список)")
 
-    login, password, first_name = data
+    login, password, first_name, response = data
 
     response_login = CourierMethods.login_courier(login, password)
     cid = response_login.json().get("id")
@@ -53,12 +53,14 @@ def created_courier():
         "login": login,
         "password": password,
         "firstName": first_name,
-        "id": cid
+        "id": cid,
+        "response": response
     }
 
     yield courier_info
 
     CourierMethods.delete_courier(cid)
+
     
 @pytest.fixture
 def created_order(request):
